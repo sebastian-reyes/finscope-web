@@ -43,6 +43,14 @@ export const routes: Routes = [
       import('./pages/transactions/transactions').then((m) => m.TransactionsPage),
   },
   {
+    // Captura rápida de gastos, la que abre un atajo del teléfono. Pide sesión como el resto:
+    // es el mismo alta de siempre, solo que con la pantalla reducida a lo imprescindible.
+    path: 'quick-expense',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./pages/quick-expense/quick-expense').then((m) => m.QuickExpensePage),
+  },
+  {
     path: 'analysis',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/analysis/analysis').then((m) => m.AnalysisPage),
