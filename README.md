@@ -141,6 +141,7 @@ al acceso cuando ya la hay.
 | `/change-email`    | —            | Aplicar el cambio de correo                           |
 | `/dashboard`       | `authGuard`  | Inicio — también la raíz y cualquier ruta desconocida |
 | `/transactions`    | `authGuard`  | Historial                                             |
+| `/quick-expense`   | `authGuard`  | Gasto rápido, para abrir desde un atajo del teléfono  |
 | `/categories`      | `authGuard`  | Catálogo de categorías                                |
 | `/budgets`         | `authGuard`  | Presupuestos del mes                                  |
 | `/recurring`       | `authGuard`  | Movimientos fijos                                     |
@@ -318,6 +319,44 @@ no hay un manejador del evento `push` escrito a mano.
 - Toda la lógica está en [`core/push.service.ts`](src/app/core/push.service.ts).
 
 </details>
+
+### Gasto rápido y Atajos de iOS
+
+`/quick-expense` es una pantalla de captura de gastos: monto, categoría, descripción opcional
+y la fecha plegada, que vacía significa ahora. Es el mismo registro rápido del inicio
+(`QuickTransactionComponent`) con `expenseOnly`, que quita el conmutador egreso/ingreso y los
+tags. Guarda con el `POST /transactions` de siempre: **no hay endpoint propio ni entidad
+propia**, así que lo apuntado aquí es un movimiento normal, con las mismas validaciones. Al
+guardar avisa, se vacía y deja el foco en el importe para apuntar el siguiente.
+
+**Cómo instalar FinScope en el iPhone.** En Safari, abre la aplicación, pulsa _Compartir_ y
+luego _Añadir a pantalla de inicio_.
+
+**Cómo crear el atajo.**
+
+1. En la app _Atajos_, crea un atajo nuevo con la acción **Abrir URL**.
+2. Pon como URL `https://<dominio-de-la-app>/quick-expense`.
+3. Ponle un nombre, por ejemplo «Gasto», y si quieres añádelo a la pantalla de inicio, al
+   botón de acción o pídeselo a Siri («Oye Siri, gasto»).
+
+**Cómo funciona la sesión, y lo que hay que saber antes de usarlo:**
+
+- **El atajo abre Safari, no la aplicación instalada.** iOS no deja que una URL abra una web app
+  de la pantalla de inicio, y cada web app instalada guarda sus datos aparte de los de Safari.
+  La sesión de la aplicación instalada **no se ve en Safari**: la primera vez que uses el atajo
+  tendrás que iniciar sesión en Safari. Después la sesión se mantiene, porque se renueva sola
+  mientras la uses al menos una vez cada 90 días, que es lo que dura el token de refresco.
+- **Si la sesión ha caducado**, la pantalla te manda a iniciar sesión y después al inicio, no
+  de vuelta a la captura. Vuelve a lanzar el atajo.
+- **El teclado puede no abrirse solo.** El importe queda enfocado, pero iOS solo saca el teclado
+  cuando el usuario toca un campo. Toca el importe.
+- **La URL no lleva datos**, ni credenciales, ni importes, ni descripciones: todo eso se queda
+  en el historial del navegador. El atajo solo abre la pantalla.
+- **No hay llamada directa a la API desde Atajos.** Haría falta guardar un token en el atajo, y
+  el de acceso dura una hora y el de refresco es de un solo uso: reutilizarlo cierra la sesión
+  en todos los dispositivos. Hacerlo bien pide un mecanismo propio, como un token de alcance
+  limitado y revocable o una app nativa con App Intents, que no existe todavía.
+- **No es un widget nativo.** Es la PWA abierta en una ruta concreta.
 
 ---
 

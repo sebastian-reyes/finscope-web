@@ -123,6 +123,15 @@ export class QuickTransactionComponent {
   readonly settling = input(false);
 
   /**
+   * Si el formulario es solo para gastos, como en la captura rápida de `/quick-expense`.
+   *
+   * Quita el conmutador egreso/ingreso —el tipo queda fijo en egreso— y el campo de tags,
+   * que en una captura de dos segundos son pasos que nadie da. El alta es la misma: mismo
+   * contrato, mismas reglas y mismo endpoint; esto solo decide qué se pregunta.
+   */
+  readonly expenseOnly = input(false);
+
+  /**
    * Avisa de que hay un movimiento nuevo para que el dashboard se recalcule.
    * Lleva su identificador, para poder señalarlo en la lista de los últimos.
    */

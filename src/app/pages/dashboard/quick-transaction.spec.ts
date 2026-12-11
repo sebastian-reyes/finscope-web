@@ -146,6 +146,22 @@ describe('QuickTransactionComponent', () => {
     request.flush({});
   });
 
+  it('ofrece tipo y tags por defecto, y los quita en la variante de solo gastos', () => {
+    expect(host().querySelector('.fs-quick__kind')).not.toBeNull();
+    expect(host().querySelector('#quickTags')).not.toBeNull();
+
+    fixture.componentRef.setInput('expenseOnly', true);
+    fixture.detectChanges();
+
+    expect(host().querySelector('.fs-quick__kind')).toBeNull();
+    expect(host().querySelector('#quickTags')).toBeNull();
+
+    submit();
+    const request = http.expectOne('/transactions');
+    expect(request.request.body.transactionTypeId).toBe(2);
+    request.flush({});
+  });
+
   it('no registra nada sin categoría', () => {
     // Se suelta la categoría que eligió el montaje.
     host().querySelector<HTMLButtonElement>('.fs-picker__option')!.click();

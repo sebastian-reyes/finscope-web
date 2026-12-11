@@ -37,6 +37,7 @@ export class TransactionEditorService {
   private readonly typesSignal = signal<TransactionTypeResponse[]>([]);
   private readonly categoriesSignal = signal<CategoryResponse[]>([]);
   private readonly catalogueSignal = signal<TagResponse[]>([]);
+  private readonly cataloguesFailedSignal = signal(false);
 
   /** Si la hoja está en pantalla. */
   readonly isOpen = this.openSignal.asReadonly();
@@ -47,6 +48,12 @@ export class TransactionEditorService {
   readonly types = this.typesSignal.asReadonly();
   readonly categories = this.categoriesSignal.asReadonly();
   readonly catalogue = this.catalogueSignal.asReadonly();
+
+  /**
+   * Si la última petición de catálogos falló. Lo mira quien no puede enseñar nada sin ellos,
+   * como la captura rápida, para ofrecer reintentar en vez de quedarse cargando.
+   */
+  readonly cataloguesFailed = this.cataloguesFailedSignal.asReadonly();
 
   private readonly changes = new Subject<TransactionChange>();
 
@@ -97,6 +104,7 @@ export class TransactionEditorService {
    * cada tag cambia con ellos, y ese conteo es lo que ordena y anota las fichas.
    */
   refreshCatalogues(): void {
+    this.cataloguesFailedSignal.set(false);
     forkJoin({
       types: this.api.listTransactionTypes(),
       categories: this.api.listCategories(),
@@ -110,7 +118,10 @@ export class TransactionEditorService {
       // Un catálogo que no llega deja el formulario sin categorías que ofrecer, y eso hay
       // que decirlo; lo que no se puede es tumbar con ello la pantalla que hay detrás, que
       // sigue siendo legible.
-      error: (error) => this.toasts.failure(error),
+      error: (error) => {
+        this.cataloguesFailedSignal.set(true);
+        this.toasts.failure(error);
+      },
     });
   }
 

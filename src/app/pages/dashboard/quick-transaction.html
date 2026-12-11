@@ -78,26 +78,28 @@
     />
   </div>
 
-  <div class="fs-quick__kind" role="group" aria-label="Tipo de movimiento">
-    <button
-      type="button"
-      class="fs-kind fs-kind--expense"
-      [class.is-active]="kind() === 'EXPENSE'"
-      [attr.aria-pressed]="kind() === 'EXPENSE'"
-      (click)="setKind('EXPENSE')"
-    >
-      <i class="bi bi-arrow-down-left" aria-hidden="true"></i>Egreso
-    </button>
-    <button
-      type="button"
-      class="fs-kind fs-kind--income"
-      [class.is-active]="kind() === 'INCOME'"
-      [attr.aria-pressed]="kind() === 'INCOME'"
-      (click)="setKind('INCOME')"
-    >
-      <i class="bi bi-arrow-up-right" aria-hidden="true"></i>Ingreso
-    </button>
-  </div>
+  @if (!expenseOnly()) {
+    <div class="fs-quick__kind" role="group" aria-label="Tipo de movimiento">
+      <button
+        type="button"
+        class="fs-kind fs-kind--expense"
+        [class.is-active]="kind() === 'EXPENSE'"
+        [attr.aria-pressed]="kind() === 'EXPENSE'"
+        (click)="setKind('EXPENSE')"
+      >
+        <i class="bi bi-arrow-down-left" aria-hidden="true"></i>Egreso
+      </button>
+      <button
+        type="button"
+        class="fs-kind fs-kind--income"
+        [class.is-active]="kind() === 'INCOME'"
+        [attr.aria-pressed]="kind() === 'INCOME'"
+        (click)="setKind('INCOME')"
+      >
+        <i class="bi bi-arrow-up-right" aria-hidden="true"></i>Ingreso
+      </button>
+    </div>
+  }
 
   <div>
     <span class="fs-label fs-quick__label" id="quickCategoryLabel">Categoría</span>
@@ -115,17 +117,19 @@
     }
   </div>
 
-  <div>
-    <label class="fs-label fs-quick__label" for="quickTags">
-      Tags <span class="fs-quick__optional">opcional</span>
-    </label>
-    <fs-tags-field
-      inputId="quickTags"
-      [(tags)]="pickedTags"
-      [catalogue]="tags()"
-      [disabled]="saving()"
-    />
-  </div>
+  @if (!expenseOnly()) {
+    <div>
+      <label class="fs-label fs-quick__label" for="quickTags">
+        Tags <span class="fs-quick__optional">opcional</span>
+      </label>
+      <fs-tags-field
+        inputId="quickTags"
+        [(tags)]="pickedTags"
+        [catalogue]="tags()"
+        [disabled]="saving()"
+      />
+    </div>
+  }
 
   @if (showDetails()) {
     <div class="fs-quick__extra" animate.enter="is-opening" animate.leave="is-closing">

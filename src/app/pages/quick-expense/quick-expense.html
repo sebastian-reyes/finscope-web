@@ -1,0 +1,47 @@
+<div class="fs-capture">
+  <header class="fs-head">
+    <div>
+      <h1 class="fs-head__title">Gasto rápido</h1>
+      <p class="fs-head__hint">Monto, categoría y listo. La fecha es ahora si no la cambias.</p>
+    </div>
+  </header>
+
+  <section class="fs-panel fs-card fs-capture__card" aria-label="Registrar gasto">
+    @if (ready()) {
+      <fs-quick-transaction
+        [types]="types()"
+        [categories]="categories()"
+        [tags]="tags()"
+        [expenseOnly]="true"
+        [focusRequest]="focusRequest()"
+        (saved)="onSaved()"
+        (catalogueChanged)="onCatalogueChanged()"
+      />
+    } @else if (failed()) {
+      <div class="fs-alert" role="alert">
+        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <div>
+          <p class="fs-alert__title">No se pudieron cargar tus categorías</p>
+          <p>Sin ellas no se puede clasificar el gasto.</p>
+          <button type="button" class="fs-btn fs-btn--outline fs-btn--sm" (click)="retry()">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>Reintentar
+          </button>
+        </div>
+      </div>
+    } @else {
+      <div class="fs-capture__loading" aria-busy="true" aria-label="Cargando">
+        <div class="fs-skeleton fs-capture__bone fs-capture__bone--amount"></div>
+        <div class="fs-skeleton fs-capture__bone"></div>
+        <div class="fs-skeleton fs-capture__bone"></div>
+      </div>
+    }
+  </section>
+
+  <p class="fs-capture__done" aria-live="polite">
+    @if (savedCount() > 0) {
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      {{ savedCount() === 1 ? '1 gasto registrado' : savedCount() + ' gastos registrados' }}.
+      <a routerLink="/transactions">Ver movimientos</a>
+    }
+  </p>
+</div>

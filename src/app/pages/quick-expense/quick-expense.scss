@@ -1,0 +1,63 @@
+@use '../../../styles/tokens' as t;
+
+// Una columna estrecha y centrada: es un formulario de cuatro campos y en escritorio, a todo
+// el ancho, el importe quedaba perdido en una franja de un metro.
+.fs-capture {
+  max-width: 34rem;
+  margin-inline: auto;
+}
+
+.fs-capture__card {
+  padding: 1.25rem;
+}
+
+// El formulario ya reparte su propio aire. Lo que sobra aquí es que su hueco elástico —que en
+// el inicio empuja el pie al fondo de una tarjeta estirada— no tiene nada que empujar.
+.fs-capture__card fs-quick-transaction {
+  display: flex;
+  flex-direction: column;
+}
+
+.fs-capture__loading {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.fs-capture__bone {
+  height: 2.75rem;
+}
+
+.fs-capture__bone--amount {
+  height: 3.75rem;
+}
+
+.fs-capture__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 1.5rem;
+  margin: 1rem 0 0;
+  font-size: var(--fs-text-sm);
+  color: var(--fs-ink-muted);
+
+  i {
+    color: var(--fs-income);
+  }
+
+  a {
+    color: var(--fs-brand);
+    font-weight: 500;
+  }
+}
+
+.fs-alert .fs-btn {
+  margin-top: 0.75rem;
+}
+
+@media (min-width: t.$fs-bp-md) {
+  .fs-capture__card {
+    padding: 1.5rem;
+  }
+}
